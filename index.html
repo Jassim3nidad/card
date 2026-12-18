@@ -81,9 +81,9 @@ background:radial-gradient(ellipse closest-side,#b4854555 12%,#9e75432d 50%,#0a0
 .controls .btn:active{transform:none}
 .controls .btn:hover{color:white}
 .back{transform:rotateY(180deg);background:#101012}
-#reverse{position:absolute;inset:0}#reverse g[opacity]{filter:blur(2px)}
+#reverse{position:absolute;inset:0}#reverse g[opacity]{transform:translateX(65px);filter:blur(2px)}
 #reverse:after{content:"";transform:translate3d(-4%,0,0);mask-image:radial-gradient(ellipse 20% 40% at 49% 47%,#0002 5%,#0005 40%,#000 95%)}
-.back .qr{position:absolute;left:24%;top:12%;width:39%;aspect-ratio:1;border-radius:0;background:transparent}
+.back .qr{position:absolute;inset:0;margin:auto;width:38%;height:auto;aspect-ratio:1;border-radius:0;background:transparent}
 .qr{background:white;border-radius:6%;overflow:hidden;display:block}
 .qr svg{width:100%;height:100%;display:block}
 .flip{gap:9px;min-height:44px;position:relative;font-size:.9rem;color:#d7d1c5}
@@ -2833,10 +2833,8 @@ const inset=$('.back .qr');
 inset.innerHTML=reverseQR(compact);
 function sizeCode(){
  const w=$('#card').offsetWidth,scale=window.devicePixelRatio||1;
- const side=Math.round(w*.38*scale)/scale;
+ const side=Math.round(w*(scale > 2 ? .37 : .38)*scale)/scale;
  inset.style.width=side+'px';
- inset.style.left=(Math.round((w*.89-side)*scale/2)/scale)+'px';
- inset.style.top=(Math.round((w*.28-side/2)*scale)/scale)+'px';
 }
 sizeCode();
 new ResizeObserver(sizeCode).observe($('#card'));
