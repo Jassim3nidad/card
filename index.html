@@ -70,7 +70,7 @@ background:radial-gradient(ellipse closest-side,#b4854555 12%,#9e75432d 50%,#0a0
 .front,#designArt,.fan .art{isolation:isolate;overflow:hidden;border-radius:5% / 8%}
 #designArt{position:relative;touch-action:pan-y pinch-zoom;user-select:none;will-change:transform}
 #front,#sample{display:block;position:absolute;inset:0}
-.sheen,.fan .art:after{content:"";position:absolute;pointer-events:none;inset:-34% -45%;background:
+.sheen,#reverse:after,.fan .art:after{content:"";position:absolute;pointer-events:none;inset:-34% -45%;background:
  radial-gradient(ellipse 22% 42% at 43% 36%,#fffbdb32,transparent 72%),
  linear-gradient(121deg,transparent 26%,#f193550d 31%,#ffe8a022 37%,#67ffd633 42%,#50c8ff31 46%,#8684ff32 50%,#eb7bfc26 54%,#ff9e8520 59%,transparent 66%)}
 .sheen{will-change:transform;transform:translate3d(-4%,0,0)}
@@ -80,10 +80,10 @@ background:radial-gradient(ellipse closest-side,#b4854555 12%,#9e75432d 50%,#0a0
 .controls .btn+.btn:before{content:"";height:16px;width:1px;background:#ffffff35;position:absolute;left:-2px}
 .controls .btn:active{transform:none}
 .controls .btn:hover{color:white}
-.back{transform:rotateY(180deg);background:#050c14}
-#reverse{position:absolute;inset:0;box-shadow:inset 0 1px 2px #ffffff26;border-radius:inherit}
-#reverse:after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 1px 2px #ffffff2e,inset 0 -3px 5px #0007}
-.back .qr{position:absolute;left:5.2%;width:24.5%;top:24%;aspect-ratio:1;background:#020d16;color:var(--ink);border-radius:4%;box-shadow:inset 0 1px 4px #000b,0 1px 1px #ffffff0a}
+.back{transform:rotateY(180deg);background:#101012}
+#reverse{position:absolute;inset:0}#reverse g[opacity]{filter:blur(2px)}
+#reverse:after{content:"";transform:translate3d(-4%,0,0);mask-image:radial-gradient(ellipse 20% 40% at 49% 47%,#0002 5%,#0005 40%,#000 95%)}
+.back .qr{position:absolute;left:24%;top:12%;width:39%;aspect-ratio:1;border-radius:0;background:transparent}
 .qr{background:white;border-radius:6%;overflow:hidden;display:block}
 .qr svg{width:100%;height:100%;display:block}
 .flip{gap:9px;min-height:44px;position:relative;font-size:.9rem;color:#d7d1c5}
@@ -2755,7 +2755,7 @@ const palettes=[
  ['Iris','#170d2a','#473674','#6753b7','#ca9deb','#aaf7fe','#28204d']
 ];
 let serial=0;
-function art(person,index,mini=false) {
+function art(person,index,mini=false,back=false) {
  const [,bg,light,deep,base,high,mid]=palettes[index],id='f'+(++serial);
  const paint=k=>'url(#'+id+k+')';
  const grad=(k,c,d='x2="1" y2=".35"')=>'<linearGradient id="'+id+k+'" '+d+'>'+c.map((s,i)=>'<stop offset="'+i/(c.length-1)+'" stop-color="'+s+'"/>').join('')+'</linearGradient>';
@@ -2782,7 +2782,7 @@ function art(person,index,mini=false) {
  '<g fill="none" stroke="'+paint('wave')+'" opacity=".9">'+lines+'</g>'+logo+
  '<g stroke="'+base+'" fill="none" stroke-width="6.2" stroke-linecap="round">'+contactless+'</g>'+
  '<text x="71" y="520" font-family="Manrope,Arial,sans-serif" letter-spacing="5" font-weight="650" font-size="33" '+(title.length>15?'textLength="372" lengthAdjust="spacingAndGlyphs"':'')+' fill="'+high+'">'+title+'</text>'+
- '<text x="73" y="568" font-family="Plex,monospace" font-size="19" letter-spacing="6" fill="'+base+'">NFC EDITION</text>'+'</g>'+
+ '<text x="73" y="568" font-family="Plex,monospace" font-size="19" letter-spacing="6" fill="'+base+'">'+(back?'SCAN TO SAVE':'NFC EDITION')+'</text>'+'</g>'+
  '<rect x="2" y="2" width="996" height="626" rx="48" fill="none" stroke="'+paint('edge')+'" stroke-width="3.4"/></svg>';
 }
 document.title=name+' · Digital card';
@@ -2791,37 +2791,6 @@ $('#family').textContent=p.last;
 $('#greeting').textContent=p.greeting;
 $('#greeting').hidden=!p.greeting;
 $('#front').innerHTML=art(name,p.finish);
-function reverseArt(){
- const metal=[
-  ['#ebcb97','#f8e2b8','#d5ac75','#0f1d28','#050c14'],
-  ['#cad8ea','#f7fbff','#a5bfdb','#15212c','#060c13'],
-  ['#d8baf1','#bef5fd','#ae89d9','#191630','#0c0816']
- ][p.finish];
- const [gold,light,deep,slate,black]=metal;
- $('.back').style.setProperty('--ink',gold);
- const contour=[
-  'M355 -16 C371 21 323 46 349 101 S420 119 444 150 S445 180 474 207 C509 244 445 265 476 348 S524 398 560 448 S576 498 567 518 S506 510 518 551 S556 577 512 651',
-  'M444 -20 C379 -5 378 36 374 72 S382 101 418 105 S478 127 482 158 C486 187 528 175 508 242 S520 356 556 383 S633 427 666 450 C699 473 730 461 771 486 S823 486 856 460 C902 423 891 356 931 357 S980 372 1014 354',
-  'M1025 174 C986 150 944 182 881 151 S844 144 805 116 S790 99 769 79 S727 66 681 46 C613 17 595 4 547 -13',
-  'M711 -16 C735 24 725 34 762 49 C780 57 769 77 811 85 S851 79 870 101 C896 133 923 105 947 118 S986 138 1024 131',
-  'M1020 204 C983 178 965 197 934 211 S883 190 861 187 S835 154 795 165 C772 171 777 144 757 131 S739 92 704 82 S637 44 604 40 C580 38 559 10 531 18 S484 11 430 21 C394 28 398 37 392 62 S417 68 446 89 S466 123 503 138 S508 174 531 215 C553 252 513 252 542 304 S598 346 621 388 C634 410 683 438 707 437 S763 482 790 451 S853 413 861 370 S891 319 897 287 S919 248 937 266 S983 293 1010 264',
-  'M425 54 C413 45 436 43 449 37 C480 24 508 46 552 37 C577 33 590 59 613 63 S668 92 701 114 S751 146 781 184 C787 204 801 206 814 193 S850 186 863 202 C878 222 909 221 894 245 S891 278 870 302 S844 363 824 380 S805 423 763 422 C718 421 699 397 668 381 S648 356 615 345 C588 336 587 319 568 300 S568 251 545 214 C522 177 550 150 513 125 S485 109 467 87 S442 68 425 54Z',
-  'M489 83 C492 67 501 88 517 76 C559 55 601 75 624 84 S671 112 697 130 S754 178 757 204 S746 281 768 252 S832 212 831 250 S807 288 807 306 S765 342 759 365 S680 373 662 351 S596 308 591 296 C559 268 568 251 550 212 C537 182 567 171 539 125 S522 88 505 91 Q482 94 489 83Z',
-  'M567 92 C596 98 604 91 638 113 S663 131 682 143 S695 155 716 176 S754 212 728 237 C711 266 729 296 723 319 S700 364 675 340 S598 300 586 280 S568 224 575 199 S560 143 556 124 C549 100 544 87 567 92Z',
-  'M614 112 C635 130 638 144 666 155 S703 182 705 203 S687 235 694 261 S700 294 692 308 S673 320 646 302 S599 285 593 248 S585 193 610 197 S627 181 617 165 C604 144 585 134 596 114 Q602 102 614 112Z',
-  'M646 189 C654 177 681 189 681 201 S666 210 674 251 S678 302 652 288 S614 257 614 237 S640 226 646 189Z',
-  'M651 237 Q667 231 666 244 C666 250 677 267 663 270 S641 241 651 237Z',
-  'M1030 553 C998 498 978 468 951 486 S904 452 868 504 S826 524 795 569 S730 540 698 536 S609 508 604 536 C598 568 648 575 663 574 S691 590 725 649',
-  'M953 220 C958 210 986 218 978 227 S945 233 953 220Z'
- ];
- const lines=contour.map((d,i)=>'<path d="'+d+'" opacity="'+([1,2,7,10].includes(i)?'.98':'.34')+'" stroke-width="'+([1,2].includes(i)?2.9:[7,10].includes(i)?2.2:1.95)+'"/>').join('');
- const type=(v,y)=>'<text x="81" y="'+y+'" '+(v.length>8?'textLength="318" lengthAdjust="spacingAndGlyphs"':'')+'>'+esc(v.toUpperCase())+'</text>';
- return '<svg viewBox="0 0 1000 630" fill="none" aria-hidden="true"><defs>'+
- '<linearGradient id="basalt" x2=".95" y2=".6"><stop stop-color="'+slate+'"/><stop offset=".58" stop-color="'+black+'"/><stop offset="1" stop-color="#040910"/></linearGradient>'+
- '<linearGradient id="ore" gradientUnits="userSpaceOnUse" x1="300" y1="130" x2="960" y2="490"><stop stop-color="'+light+'"/><stop offset=".52" stop-color="'+gold+'"/><stop offset="1" stop-color="'+deep+'"/></linearGradient></defs>'+
- '<rect width="1000" height="630" fill="url(#basalt)"/><g stroke="url(#ore)" stroke-linejoin="round" stroke-linecap="round">'+lines+'</g>'+
- '<g font-family="Manrope,Arial,sans-serif" fill="'+gold+'" font-size="64" letter-spacing="1.3" font-weight="300">'+type(p.first,475)+type(p.last,545)+'</g></svg>';
-}
 function reverseQR(q){
  const n=q.getModuleCount(),far=n-7;
  let data='';
@@ -2831,14 +2800,20 @@ function reverseQR(q){
   if(y===6||x===6||(x>=n-9&&x<=n-5&&y>=n-9&&y<=n-5)){
    data+='M'+a+' '+b+'h10v10h-10z';
   }else{
-   data+='M'+(a+5)+' '+(b-1.2)+'l6.2 6.2 -6.2 6.2 -6.2-6.2z';
+   data+='M'+(a+5)+' '+(b-1.65)+'l6.65 6.65 -6.65 6.65 -6.65-6.65z';
   }
  }
- const eye=(x,y)=>'<g transform="translate('+x*10+' '+y*10+')"><path fill-rule="evenodd" d="M0 0H70V70H0ZM10 10H60V60H10Z"/><circle cx="35" cy="35" r="15.7"/></g>';
- return '<svg viewBox="-40 -40 '+(n+8)*10+' '+(n+8)*10+'" aria-hidden="true" fill="currentColor"><path d="'+data+'"/>'+eye(0,0)+eye(far,0)+eye(0,far)+'</svg>';
+ const size=n*10;
+ // A single foil gradient spans every mark, leaving the charcoal artwork visible in the gaps.
+ const colors=[palettes[p.finish][5],'#fde3b3','#b2f3ef','#d7d2ff','#ffe2e6',palettes[p.finish][5],palettes[p.finish][4]];
+ const gradient='<linearGradient id="qrFoil" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="'+size+'" y2="'+size*.58+'">'+colors.map((c,i)=>'<stop offset="'+i/(colors.length-1)+'" stop-color="'+c+'"/>').join('')+'</linearGradient>';
+ const eye=(i,j)=>{
+  const x=i*10,y=j*10;
+  return '<path fill-rule="evenodd" d="M'+x+' '+y+'h70v70h-70z m10 10h50v50h-50z"/><circle cx="'+(x+35)+'" cy="'+(y+35)+'" r="16.5"/>';
+ };
+ return '<svg viewBox="-50 -50 '+(size+100)+' '+(size+100)+'" aria-hidden="true"><defs>'+gradient+'</defs><g fill="url(#qrFoil)"><path d="'+data+'"/>'+eye(0,0)+eye(far,0)+eye(0,far)+'</g></svg>';
 }
-
-$('#reverse').innerHTML=reverseArt();
+$('#reverse').innerHTML=art(name,p.finish,false,true);
 $('#phone').href='tel:'+phone;
 $('#phone span').textContent=phone.replace(/^(\+63)(\d{3})(\d{3})(\d{4})$/,'$1 $2 $3 $4');
 $('#email').href='mailto:'+email;
@@ -2852,18 +2827,16 @@ qr.addData(cardData,'Byte');qr.make();
 // A compact URL keeps the small foil code readable. The Share view always embeds the full contact.
 let compact=qr;
 if(p.contactFile){
- compact=qrcode(0,'M');compact.addData(p.contactFile,'Byte');compact.make();
+ compact=qrcode(0,'Q');compact.addData(p.contactFile,'Byte');compact.make();
 }
 const inset=$('.back .qr');
 inset.innerHTML=reverseQR(compact);
 function sizeCode(){
- const w=$('#card').offsetWidth,scale=window.devicePixelRatio||1,modules=compact.getModuleCount()+8;
- const width=w*.239,step=Math.round(width*scale/modules);
- const adjusted=step*modules/scale;
- const side=Math.abs(adjusted-width)<w*.026?adjusted:width;
+ const w=$('#card').offsetWidth,scale=window.devicePixelRatio||1;
+ const side=Math.round(w*.38*scale)/scale;
  inset.style.width=side+'px';
- inset.style.left=(w*.081-side*4/modules)+'px';
- inset.style.top=(w*.390-side)+'px';
+ inset.style.left=(Math.round((w*.89-side)*scale/2)/scale)+'px';
+ inset.style.top=(Math.round((w*.28-side/2)*scale)/scale)+'px';
 }
 sizeCode();
 new ResizeObserver(sizeCode).observe($('#card'));
